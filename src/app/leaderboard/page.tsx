@@ -61,6 +61,15 @@ function RecordBadge() {
   );
 }
 
+function ScoreCell({ score }: { score: number | null }) {
+  if (score === null) return <span className='text-gray-400'>—</span>;
+  return (
+    <span className='text-sm font-medium text-gray-900 dark:text-gray-100' style={{ fontVariantNumeric: 'tabular-nums' }}>
+      {score}
+    </span>
+  );
+}
+
 function SubmittedCell({ endedAt }: { endedAt: Date | null }) {
   if (!endedAt) return <span>—</span>;
   const date = new Date(endedAt);
@@ -75,6 +84,10 @@ function SubmittedCell({ endedAt }: { endedAt: Date | null }) {
   );
 }
 
+function createLeaderboardUrl(period: string): string {
+  return `/leaderboard?period=${period}`;
+}
+
 /**
  * Leaderboard (SPE-135, from the SPE-127 spec §2). One rank per player
  * (best-per-user dedup, dep D2), per-challenge anchored sections, top-3
@@ -83,10 +96,21 @@ function SubmittedCell({ endedAt }: { endedAt: Date | null }) {
  * score column (scoring v1, dep D3, not implemented — the column is absent,
  * not dashed).
  */
-export default async function LeaderboardPage() {
+export default async function LeaderboardPage({
+  searchParams,
+}: {
+  searchParams?: { period?: string };
+}) {
   const [session, verifiedRuns] = await Promise.all([
     auth(),
-    serverTrpc.runs.getLeaderboard(),
+    serverTrpc.runs.getLeaderboard({
+      challengeId: undefined,
+      period: (searchParams?.period ?? 'all-time') as
+        | 'all-time'
+        | '24h'
+        | '7d'
+        | '30d',
+    }),
   ]);
 
   const currentUserId = session?.user?.id ?? null;
@@ -105,6 +129,7 @@ export default async function LeaderboardPage() {
     elapsedMs: number;
     rank: number;
   } | null = null;
+  const userBestMsPerChallenge = new Map<string, number>();
   if (currentUserId) {
     const myVerifiedRuns = await prisma.run.findMany({
       where: {
@@ -118,6 +143,13 @@ export default async function LeaderboardPage() {
         challenge: { select: { slug: true, title: true } },
       },
     });
+    for (const r of myVerifiedRuns) {
+      const elapsedMs = r.elapsedMs as number;
+      const current = userBestMsPerChallenge.get(r.challengeId);
+      if (!current || elapsedMs < current) {
+        userBestMsPerChallenge.set(r.challengeId, elapsedMs);
+      }
+    }
     const bestPerChallenge = new Map<
       string,
       { elapsedMs: number; slug: string; title: string }
@@ -193,6 +225,49 @@ export default async function LeaderboardPage() {
         </p>
         <div className='mb-8 flex justify-center'>
           <VerificationTrustLine href='#how-verification-works' />
+        </div>
+
+        <div className='mb-8 flex justify-center gap-2'>
+          <Link
+            href={createLeaderboardUrl('all-time')}
+            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+              searchParams?.period ?? 'all-time' === 'all-time'
+                ? 'bg-indigo-600 text-white'
+                : 'bg-white text-gray-700 dark:bg-gray-800 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700'
+            }`}
+          >
+            All time
+          </Link>
+          <Link
+            href={createLeaderboardUrl('24h')}
+            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+              searchParams?.period === '24h'
+                ? 'bg-indigo-600 text-white'
+                : 'bg-white text-gray-700 dark:bg-gray-800 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700'
+            }`}
+          >
+            Past 24h
+          </Link>
+          <Link
+            href={createLeaderboardUrl('7d')}
+            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+              searchParams?.period === '7d'
+                ? 'bg-indigo-600 text-white'
+                : 'bg-white text-gray-700 dark:bg-gray-800 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700'
+            }`}
+          >
+            Past 7 days
+          </Link>
+          <Link
+            href={createLeaderboardUrl('30d')}
+            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+              searchParams?.period === '30d'
+                ? 'bg-indigo-600 text-white'
+                : 'bg-white text-gray-700 dark:bg-gray-800 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700'
+            }`}
+          >
+            Past 30 days
+          </Link>
         </div>
 
         {bestResult && (
@@ -272,6 +347,12 @@ export default async function LeaderboardPage() {
                           className='px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider'
                         >
                           Time
+                        </th>
+                        <th
+                          scope='col'
+                          className='px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider'
+                        >
+                          Score
                         </th>
                         <th
                           scope='col'
@@ -368,6 +449,19 @@ export default async function LeaderboardPage() {
                               {run.elapsedMs !== null
                                 ? formatDuration(run.elapsedMs)
                                 : '—'}
+                              {isMe &&
+                                userBestMsPerChallenge.get(
+                                  run.challengeId,
+                                ) === run.elapsedMs && (
+                                <span
+                                  className='ml-1 inline-flex items-center rounded-full bg-indigo-100 dark:bg-indigo-900/20 px-2 py-0.5 text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-tighter'
+                                >
+                                  PB
+                                </span>
+                              )}
+                            </td>
+                            <td className='px-6 py-4 whitespace-nowrap'>
+                              <ScoreCell score={run.score} />
                             </td>
                             <td className='px-6 py-4 whitespace-nowrap'>
                               <SubmittedCell endedAt={run.endedAt} />

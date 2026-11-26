@@ -71,6 +71,10 @@ export async function processVerificationResults(
     const rawScore = 1000 - requiredFailed * 50 + Math.min(bonusPassed * 10, 100);
     const score = Math.max(0, Math.min(1000, rawScore));
 
+    // baseScore from elapsed time (SPE-114 Phase 1): 1000 - elapsed seconds.
+    const elapsedSeconds = Math.floor((report.durationMs ?? 0) / 1000);
+    const baseScore = Math.max(0, 1000 - elapsedSeconds);
+
     // Update the run with verification results
     // elapsedMs is computed server-side at submit (now - startedAt) and must
     // not be overwritten by the harness Playwright runtime (SPE-119).
@@ -80,6 +84,7 @@ export async function processVerificationResults(
         status: passed ? 'verified' : 'failed',
         endedAt: new Date(report.finishedAt),
         score,
+        baseScore,
         ...(run.elapsedMs == null ? { elapsedMs: report.durationMs ?? null } : {}),
       },
     });

@@ -1,5 +1,4 @@
-
-import { PrismaNeonHttp } from "@prisma/adapter-neon";
+import { PrismaLibSql } from "@prisma/adapter-libsql";
 import { PrismaClient } from "@/generated/prisma/client";
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
@@ -40,15 +39,7 @@ function withRetry<T>(fn: () => Promise<T>): Promise<T> {
 
 function createPrismaClient(): PrismaClient {
   const connectionString = process.env.DATABASE_URL ?? "file:./prisma/dev.db";
-  // PrismaNeonHttp uses the Neon HTTP (fetch) transport: stateless, safe for
-  // Cloudflare Workers. The WS-based PrismaNeon keeps pooled sockets alive
-  // across requests, which workerd forbids ("Cannot perform I/O on behalf of
-  // a different request" + hung requests). HTTP mode does not support
-  // transactions — the app avoids $transaction (verified SPE-123).
-  const adapter = new PrismaNeonHttp(connectionString, {
-    arrayMode: false,
-    fullResults: false,
-  });
+  const adapter = new PrismaLibSql({ url: connectionString });
   const client = new PrismaClient({ adapter });
   // Retry transient connection errors so a sleeping/waking Neon yields a slow
   // response instead of a 500.

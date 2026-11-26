@@ -23,12 +23,16 @@ model User {
   id            String    @id @default(cuid())
   clerkId       String?   @unique
   name          String?
+  username      String?   @unique
   email         String?   @unique
   emailVerified DateTime?
   image         String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   runs          Run[]
+  speedruns     Speedrun[]
+  worldRecords  WorldRecord[]
+  personalRecords PersonalRecord[]
 }
 
 model Challenge {
@@ -47,33 +51,107 @@ model Challenge {
   category           String   @default("general")
   aiAllowed          Boolean  @default(true)
   estimatedMinutes   Int
-  timeLimitMinutes   Int?     // Hard time limit enforced at submit; null = no limit
+  timeLimitMinutes   Int?     // Hard time limit enforced at submit; null = no limit (SPE-163)
   testSpec           Json
   acceptanceCriteria String
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
   runs               Run[]
+  speedruns          Speedrun[]
+  worldRecords       WorldRecord[]
+  personalRecords    PersonalRecord[]
   verificationJobs   VerificationJob[]
 }
 
 model Run {
-  id          String    @id @default(cuid())
-  userId      String
+  id                 String    @id @default(cuid())
+  userId             String
+  challengeId        String
+  status             String    @default("submitted") // submitted, verifying, verified, rejected, abandoned
+  startedAt          DateTime  @default(now())
+  endedAt            DateTime?
+  elapsedMs          Int?
+  score              Int?      // Verification score (0-1000), computed server-side in processVerificationResults (SPE-163)
+  baseScore          Int?
+  completionFactor   Float?
+  timeFactor         Float?
+  antiCheatMultiplier Float?
+  executionRunId             String?   // Stale executionRunId lock (SPE-89 platform fix)
+  executionRunStartedAt      DateTime? // When the executionRunId lock was taken
+  executionRunExpiresAt      DateTime? // When the executionRunId lock expires (timeout)
+  executionRunClearedAt      DateTime? // When the executionRunId lock was cleared
+  executionRunClearedBy      String?   // Who cleared the executionRunId lock
+  submittedAt        DateTime  @default(now())
+  verifiedAt         DateTime?
+  promptChain        Json?
+  toolLog            Json?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  user               User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  challenge          Challenge     @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  verification       Verification?
+  verificationJobs   VerificationJob[]
+  speedrun           Speedrun?
+  worldRecords       WorldRecord[]
+
+  @@index([userId, challengeId])
+  @@index([challengeId, status])
+  @@index([status, submittedAt])
+}
+
+model Speedrun {
+  id                 String   @id @default(cuid())
+  runId              String   @unique
+  challengeId        String
+  userId             String
+  score              Int
+  elapsedMs          Int
+  rank               Int
+  percentile         Float
+  isWorldRecord      Boolean  @default(false)
+  achievedAt         DateTime @default(now())
+
+  run           Run      @relation(fields: [runId], references: [id])
+  challenge     Challenge @relation(fields: [challengeId], references: [id])
+  user          User     @relation(fields: [userId], references: [id])
+
+  @@unique([challengeId, userId])
+  @@index([challengeId, score])
+  @@index([challengeId, elapsedMs])
+  @@index([challengeId, rank])
+}
+
+model WorldRecord {
+  id          String   @id @default(cuid())
   challengeId String
-  status      String    @default("in_progress")
-  startedAt   DateTime  @default(now())
-  endedAt     DateTime?
-  elapsedMs   Int?
-  score       Int?      // Verification score (0-1000), computed server-side in processVerificationResults
-  attempt     Int       @default(1)
-  promptChain Json?
-  toolLog     Json?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  challenge   Challenge     @relation(fields: [challengeId], references: [id], onDelete: Cascade)
-  verification Verification?
-  verificationJobs VerificationJob[]
+  userId      String
+  score       Int
+  elapsedMs   Int
+  runId       String
+  achievedAt  DateTime @default(now())
+  category    String   // overall, by-language, by-difficulty
+
+  challenge  Challenge @relation(fields: [challengeId], references: [id])
+  user       User     @relation(fields: [userId], references: [id])
+  run        Run      @relation(fields: [runId], references: [id])
+
+  @@unique([challengeId, category])
+  @@index([challengeId, category, score])
+}
+
+model PersonalRecord {
+  id            String   @id @default(cuid())
+  userId        String
+  challengeId   String
+  bestScore     Int
+  bestElapsedMs Int
+  updatedAt     DateTime @default(now())
+
+  user   User     @relation(fields: [userId], references: [id])
+  challenge Challenge @relation(fields: [challengeId], references: [id])
+
+  @@unique([userId, challengeId])
+  @@index([userId, bestScore])
 }
 
 model Verification {
@@ -105,8 +183,8 @@ model VerificationJob {
   attempts    Int      @default(0)
   maxAttempts Int      @default(3)
   error       String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
   run         Run      @relation(fields: [runId], references: [id], onDelete: Cascade)
   challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
 }
