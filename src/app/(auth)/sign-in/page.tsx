@@ -6,11 +6,12 @@ export const metadata: Metadata = {
   description: "Sign in to CodeRunner - Competitive programming for AI-native developers",
 };
 
-export default function SignInPage({
+export default async function SignInPage({
   searchParams,
 }: {
-  searchParams?: { redirect_url?: string };
+  searchParams?: Promise<{ redirect_url?: string }>;
 }) {
+  const { redirect_url } = await searchParams ?? {};
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 px-4 py-12">
       <SignIn
@@ -26,7 +27,7 @@ export default function SignInPage({
         routing="path"
         path="/sign-in"
         signUpUrl="/sign-up"
-        redirectUrl={searchParams?.redirect_url ?? "/dashboard"}
+        redirectUrl={redirect_url ?? "/dashboard"}
       />
     </div>
   );

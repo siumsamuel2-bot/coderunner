@@ -68,6 +68,7 @@ model Run {
   userId             String
   challengeId        String
   status             String    @default("submitted") // submitted, verifying, verified, rejected, abandoned
+  attempt            Int       @default(1)
   startedAt          DateTime  @default(now())
   endedAt            DateTime?
   elapsedMs          Int?

@@ -1,4 +1,4 @@
-import { PrismaLibSql } from "@prisma/adapter-libsql";
+import { PrismaNeon } from "@prisma/adapter-neon";
 import { PrismaClient } from "@/generated/prisma/client";
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
@@ -39,7 +39,7 @@ function withRetry<T>(fn: () => Promise<T>): Promise<T> {
 
 function createPrismaClient(): PrismaClient {
   const connectionString = process.env.DATABASE_URL ?? "file:./prisma/dev.db";
-  const adapter = new PrismaLibSql({ url: connectionString });
+  const adapter = new PrismaNeon({ connectionString });
   const client = new PrismaClient({ adapter });
   // Retry transient connection errors so a sleeping/waking Neon yields a slow
   // response instead of a 500.

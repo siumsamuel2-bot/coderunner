@@ -99,13 +99,14 @@ function createLeaderboardUrl(period: string): string {
 export default async function LeaderboardPage({
   searchParams,
 }: {
-  searchParams?: { period?: string };
+  searchParams?: Promise<{ period?: string }>;
 }) {
+  const { period } = await searchParams ?? {};
   const [session, verifiedRuns] = await Promise.all([
     auth(),
     serverTrpc.runs.getLeaderboard({
       challengeId: undefined,
-      period: (searchParams?.period ?? 'all-time') as
+      period: (period ?? 'all-time') as
         | 'all-time'
         | '24h'
         | '7d'
@@ -231,7 +232,7 @@ export default async function LeaderboardPage({
           <Link
             href={createLeaderboardUrl('all-time')}
             className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-              searchParams?.period ?? 'all-time' === 'all-time'
+              period ?? 'all-time' === 'all-time'
                 ? 'bg-indigo-600 text-white'
                 : 'bg-white text-gray-700 dark:bg-gray-800 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700'
             }`}
@@ -241,7 +242,7 @@ export default async function LeaderboardPage({
           <Link
             href={createLeaderboardUrl('24h')}
             className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-              searchParams?.period === '24h'
+              period === '24h'
                 ? 'bg-indigo-600 text-white'
                 : 'bg-white text-gray-700 dark:bg-gray-800 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700'
             }`}
@@ -251,7 +252,7 @@ export default async function LeaderboardPage({
           <Link
             href={createLeaderboardUrl('7d')}
             className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-              searchParams?.period === '7d'
+              period === '7d'
                 ? 'bg-indigo-600 text-white'
                 : 'bg-white text-gray-700 dark:bg-gray-800 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700'
             }`}
@@ -261,7 +262,7 @@ export default async function LeaderboardPage({
           <Link
             href={createLeaderboardUrl('30d')}
             className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-              searchParams?.period === '30d'
+              period === '30d'
                 ? 'bg-indigo-600 text-white'
                 : 'bg-white text-gray-700 dark:bg-gray-800 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700'
             }`}
