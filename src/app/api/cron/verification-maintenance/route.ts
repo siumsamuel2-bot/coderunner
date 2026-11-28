@@ -1,6 +1,38 @@
 import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
 import { recoverStaleJobs } from "@/lib/verification/queue";
-import { recoverStaleRuns } from "@/lib/verification/service";
+
+/**
+ * Resets runs stuck in 'verifying' older than the threshold back to
+ * 'submitted' so they can be re-queued. Uses the app Prisma client (LibSql)
+ * so it is safe on Cloudflare Workers/Edge.
+ */
+async function recoverStaleRuns(
+  staleThresholdMs: number = 30 * 60 * 1000
+): Promise<number> {
+  const cutoff = new Date(Date.now() - staleThresholdMs);
+
+  const staleRuns = await prisma.run.findMany({
+    where: {
+      status: "verifying",
+      updatedAt: { lt: cutoff },
+    },
+    select: { id: true },
+  });
+
+  if (staleRuns.length === 0) return 0;
+
+  await prisma.run.updateMany({
+    where: {
+      id: { in: staleRuns.map((r) => r.id) },
+    },
+    data: {
+      status: "submitted",
+    },
+  });
+
+  return staleRuns.length;
+}
 
 /**
  * POST /api/cron/verification-maintenance

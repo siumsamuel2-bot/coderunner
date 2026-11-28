@@ -45,6 +45,7 @@ interface ChallengeSpec {
   category: (typeof CATEGORIES)[number];
   estimatedMinutes: number;
   timeLimitMinutes?: number;
+  aiAllowed: boolean;
   testSpec: Prisma.InputJsonValue;
   acceptanceCriteria: string;
 }
@@ -106,6 +107,7 @@ const challenges: ChallengeSpec[] = [
     language: "typescript",
     category: "algorithms",
     estimatedMinutes: 15,
+    aiAllowed: true,
     testSpec: {
       checks: [
         { id: "calc-page-loads", type: "http", expected: "status < 400" },
@@ -134,6 +136,7 @@ const challenges: ChallengeSpec[] = [
     language: "typescript",
     category: "full-stack",
     estimatedMinutes: 30,
+    aiAllowed: true,
     testSpec: {
       checks: [
         { id: "todo-page-loads", type: "http", expected: "status < 400" },
@@ -158,6 +161,7 @@ const challenges: ChallengeSpec[] = [
     language: "typescript",
     category: "data",
     estimatedMinutes: 45,
+    aiAllowed: true,
     testSpec: {
       checks: [
         { id: "pdf-page-loads", type: "http", expected: "status < 400" },
@@ -179,6 +183,7 @@ const challenges: ChallengeSpec[] = [
     language: "typescript",
     category: "frontend",
     estimatedMinutes: 25,
+    aiAllowed: true,
     testSpec: {
       checks: [
         { id: "land-http-ok-html", type: "http", expected: "HTTP 200 with an HTML body" },
@@ -203,6 +208,7 @@ const challenges: ChallengeSpec[] = [
     language: "typescript",
     category: "ai",
     estimatedMinutes: 20,
+    aiAllowed: true,
     testSpec: {
       checks: [
         { id: "chat-page-loads", type: "http", expected: "status < 400" },
@@ -225,6 +231,7 @@ const challenges: ChallengeSpec[] = [
     language: "typescript",
     category: "algorithms",
     estimatedMinutes: 30,
+    aiAllowed: true,
     testSpec: {
       checks: [
         { id: "arr-page-loads", type: "http", expected: "status < 400" },
@@ -256,6 +263,7 @@ const challenges: ChallengeSpec[] = [
     language: "python",
     category: "algorithms",
     estimatedMinutes: 20,
+    aiAllowed: true,
     testSpec: {
       checks: [
         { id: "str-page-loads", type: "http", expected: "status < 400" },
@@ -285,6 +293,7 @@ const challenges: ChallengeSpec[] = [
     language: "python",
     category: "data",
     estimatedMinutes: 30,
+    aiAllowed: true,
     testSpec: {
       checks: [
         { id: "json-page-loads", type: "http", expected: "status < 400" },
@@ -313,6 +322,7 @@ const challenges: ChallengeSpec[] = [
     language: "python",
     category: "backend",
     estimatedMinutes: 45,
+    aiAllowed: true,
     testSpec: {
       checks: [
         { id: "url-page-loads", type: "http", expected: "status < 400" },
@@ -335,6 +345,7 @@ const challenges: ChallengeSpec[] = [
     language: "typescript",
     category: "apis",
     estimatedMinutes: 30,
+    aiAllowed: true,
     testSpec: {
       checks: [
         { id: "book-root-loads", type: "http", expected: "status < 400" },
@@ -361,6 +372,7 @@ const challenges: ChallengeSpec[] = [
     language: "rust",
     category: "algorithms",
     estimatedMinutes: 15,
+    aiAllowed: true,
     testSpec: {
       checks: [
         { id: "fb-root-loads", type: "http", expected: "status < 400" },
@@ -386,6 +398,7 @@ const challenges: ChallengeSpec[] = [
     language: "rust",
     category: "backend",
     estimatedMinutes: 30,
+    aiAllowed: true,
     testSpec: {
       checks: [
         { id: "kv-root-loads", type: "http", expected: "status < 400" },
@@ -413,6 +426,7 @@ const challenges: ChallengeSpec[] = [
     language: "rust",
     category: "data",
     estimatedMinutes: 30,
+    aiAllowed: true,
     testSpec: {
       checks: [
         { id: "stats-root-loads", type: "http", expected: "status < 400" },
@@ -436,6 +450,7 @@ const challenges: ChallengeSpec[] = [
     language: "sql",
     category: "data",
     estimatedMinutes: 30,
+    aiAllowed: true,
     testSpec: {
       checks: [
         { id: "q-root-loads", type: "http", expected: "status < 400" },
@@ -466,6 +481,7 @@ const challenges: ChallengeSpec[] = [
     language: "sql",
     category: "data",
     estimatedMinutes: 30,
+    aiAllowed: true,
     testSpec: {
       checks: [
         { id: "s-root-loads", type: "http", expected: "status < 400" },
