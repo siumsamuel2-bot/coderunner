@@ -41,6 +41,9 @@ export const metadata: Metadata = {
     description:
       "Race the clock. Build software with AI. Verified completion times on a global leaderboard.",
   },
+  other: {
+    "strix-verification": "strix-verify-0aa05953544c4466af355a4587ea10a8",
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
