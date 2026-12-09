@@ -338,12 +338,6 @@ export default async function LeaderboardPage({
                         </th>
                         <th
                           scope='col'
-                          className='px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider'
-                        >
-                          Score
-                        </th>
-                        <th
-                          scope='col'
                           aria-sort='ascending'
                           className='px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider'
                         >
@@ -428,14 +422,6 @@ export default async function LeaderboardPage({
                                     You
                                   </span>
                                 )}
-                              </span>
-                            </td>
-                            <td className='px-6 py-4 whitespace-nowrap'>
-                              <span
-                                className='text-sm font-medium text-gray-900 dark:text-gray-100'
-                                style={{ fontVariantNumeric: 'tabular-nums' }}
-                              >
-                                {run.score !== null ? run.score : '—'}
                               </span>
                             </td>
                             <td
