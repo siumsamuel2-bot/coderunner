@@ -70,30 +70,71 @@ export default async function ChallengesPage() {
     bestScore: bestScores.get(challenge.id) ?? null,
   }));
 
+  const totalAttempts = runs.length;
+  const verifiedRuns = runs.filter(r => r.status === 'verified').length;
+  const categories = new Set(challenges.map(c => c.category)).size;
+
   return (
-    <div className='min-h-screen bg-zinc-50 dark:bg-black py-12'>
+    <div className='min-h-screen bg-background py-12'>
       <div className='mx-auto max-w-7xl px-4 sm:px-6 lg:px-8'>
-        <h1 className='mb-4 text-3xl font-bold text-center text-gray-900 dark:text-gray-100'>
-          Coderunner Challenges
-        </h1>
-        <p className='mb-8 text-center text-gray-600 dark:text-gray-400 max-w-2xl mx-auto'>
-          Build apps with AI and race against the clock on verified leaderboards.
-          Use ChatGPT, Claude, Cursor, Copilot — or nothing. Your result is what
-          matters.
-        </p>
+        {/* Hero Section */}
+        <div className='mb-12 text-center animate-fade-in'>
+          <div className='inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 dark:bg-primary/20 border border-primary/20 dark:border-primary/30 mb-6'>
+            <span className='w-2 h-2 rounded-full bg-primary animate-pulse' />
+            <span className='text-sm font-medium text-primary dark:text-primary'>
+              {challenges.length} challenges available
+            </span>
+          </div>
+          <h1 className='mb-4 text-4xl sm:text-5xl font-bold text-foreground tracking-tight'>
+            Coderunner Challenges
+          </h1>
+          <p className='mb-8 text-lg text-muted-foreground max-w-2xl mx-auto text-balance'>
+            Build apps with AI and race against the clock on verified leaderboards.
+            Use ChatGPT, Claude, Cursor, Copilot — or nothing. Your result is what matters.
+          </p>
+          
+          {/* Stats Bar */}
+          <div className='flex flex-wrap items-center justify-center gap-6 md:gap-10'>
+            <div className='text-center'>
+              <div className='text-2xl sm:text-3xl font-bold text-foreground'>{challenges.length}</div>
+              <div className='text-sm text-muted-foreground'>Challenges</div>
+            </div>
+            <div className='w-px h-8 bg-border dark:bg-border mx-2 md:mx-0' />
+            <div className='text-center'>
+              <div className='text-2xl sm:text-3xl font-bold text-foreground'>{totalAttempts.toLocaleString()}</div>
+              <div className='text-sm text-muted-foreground'>Total Attempts</div>
+            </div>
+            <div className='w-px h-8 bg-border dark:bg-border mx-2 md:mx-0' />
+            <div className='text-center'>
+              <div className='text-2xl sm:text-3xl font-bold text-foreground'>{verifiedRuns.toLocaleString()}</div>
+              <div className='text-sm text-muted-foreground'>Verified Runs</div>
+            </div>
+            <div className='w-px h-8 bg-border dark:bg-border mx-2 md:mx-0' />
+            <div className='text-center'>
+              <div className='text-2xl sm:text-3xl font-bold text-foreground'>{categories}</div>
+              <div className='text-sm text-muted-foreground'>Categories</div>
+            </div>
+          </div>
+        </div>
 
-        <ChallengeBrowser challenges={items} />
+        {/* Challenges Browser */}
+        <div className='animate-slide-up'>
+          <ChallengeBrowser challenges={items} />
+        </div>
 
-        <p className='mt-12 text-center text-gray-600 dark:text-gray-400'>
-          Missing a category or found a bug?{' '}
-          <Link
-            href='/feedback'
-            className='text-indigo-600 dark:text-indigo-400 hover:underline'
-          >
-            Tell us
-          </Link>
-          .
-        </p>
+        {/* CTA */}
+        <div className='mt-16 text-center animate-fade-in'>
+          <p className='text-muted-foreground'>
+            Missing a category or found a bug?{' '}
+            <Link
+              href='/feedback'
+              className='text-primary hover:text-primary/80 font-medium transition-colors'
+            >
+              Tell us
+            </Link>
+            .
+          </p>
+        </div>
       </div>
     </div>
   );

@@ -32,12 +32,14 @@ export function Badge({
   variant = 'category',
   value,
   className,
+  icon,
 }: {
   variant?: BadgeVariant;
   value: string;
   className?: string;
+  icon?: React.ReactNode;
 }) {
-  const base = 'px-2.5 py-0.5 rounded-full text-xs font-medium';
+  const base = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium';
   let color = 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300';
 
   switch (variant) {
@@ -53,6 +55,7 @@ export function Badge({
 
   return (
     <span className={`${base} ${color} ${className ?? ''}`}>
+      {icon}
       {value.charAt(0).toUpperCase() + value.slice(1)}
     </span>
   );

@@ -18,7 +18,7 @@ export function SiteNav() {
   const pathname = usePathname();
 
   return (
-    <header className='border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-black'>
+    <header className='border-b border-border bg-background/80 dark:bg-background/80 backdrop-blur-sm sticky top-0 z-50'>
       <div className='mx-auto max-w-7xl px-4 sm:px-6 lg:px-8'>
         <nav
           aria-label='Main navigation'
@@ -26,11 +26,11 @@ export function SiteNav() {
         >
           <Link
             href='/'
-            className='flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500'
+            className='flex items-center gap-2 text-sm font-semibold text-foreground focus-ring'
           >
             <svg
               aria-hidden='true'
-              className='h-4 w-4 text-indigo-600 dark:text-indigo-400'
+              className='h-4 w-4 text-primary dark:text-primary'
               fill='none'
               stroke='currentColor'
               viewBox='0 0 24 24'
@@ -53,10 +53,10 @@ export function SiteNav() {
                   key={href}
                   href={href}
                   aria-current={active ? 'page' : undefined}
-                  className={`rounded-lg px-3 py-1.5 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                  className={`rounded-lg px-3 py-1.5 text-sm font-medium focus-ring transition-colors ${
                     active
-                      ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300'
-                      : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-900 dark:hover:text-gray-100'
+                      ? 'bg-primary/10 dark:bg-primary/20 text-primary dark:text-primary'
+                      : 'text-muted-foreground hover:bg-accent hover:text-foreground dark:hover:bg-accent'
                   }`}
                 >
                   {label}

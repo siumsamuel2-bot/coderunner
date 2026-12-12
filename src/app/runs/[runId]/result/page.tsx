@@ -21,6 +21,14 @@ function parseTestOutput(testOutput: string | null): TestOutput | null {
   }
 }
 
+function getRankBadge(rank: number | null) {
+  if (!rank) return null;
+  if (rank === 1) return { label: '🥇 1st', color: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300' };
+  if (rank === 2) return { label: '🥈 2nd', color: 'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-200' };
+  if (rank === 3) return { label: '🥉 3rd', color: 'bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300' };
+  return { label: `#${rank}`, color: 'bg-muted text-muted-foreground' };
+}
+
 export default async function ResultPage({
   params,
 }: {
@@ -71,12 +79,14 @@ export default async function ResultPage({
       ? Math.max(0, job.maxAttempts - job.attempts)
       : null;
 
+  const rankBadge = getRankBadge(rank);
+
   return (
-    <div className='min-h-screen bg-zinc-50 dark:bg-black py-12'>
+    <div className='min-h-screen bg-background py-12'>
       <div className='max-w-2xl mx-auto px-4 sm:px-6 lg:px-8'>
         <Link
           href='/challenges'
-          className='inline-flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-500 dark:hover:text-gray-300 mb-6'
+          className='inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-6 focus-ring rounded-lg px-3 py-2'
         >
           <svg className='w-4 h-4' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
             <path strokeLinecap='round' strokeLinejoin='round' strokeWidth='2' d='M10 19l-7-7m0 0l7-7m-7 7h18' />
@@ -86,12 +96,15 @@ export default async function ResultPage({
 
         {/* Loading state */}
         {isVerifying && (
-          <div className='bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 text-center'>
-            <div className='inline-flex items-center gap-2 mb-4'>
-              <span className='h-3 w-3 rounded-full bg-indigo-600 animate-pulse'></span>
-              <span className='text-indigo-600 dark:text-indigo-400 font-medium text-sm'>Verification in progress…</span>
+          <div className='bg-card border border-border rounded-xl p-8 text-center animate-fade-in'>
+            <div className='inline-flex items-center gap-3 mb-4'>
+              <div className='relative'>
+                <div className='h-8 w-8 rounded-full border-4 border-primary/20' />
+                <div className='absolute inset-0 h-8 w-8 rounded-full border-4 border-primary border-t-transparent animate-spin' />
+              </div>
+              <span className='text-primary dark:text-primary font-medium text-sm'>Verification in progress…</span>
             </div>
-            <p className='text-gray-600 dark:text-gray-400 text-sm'>
+            <p className='text-muted-foreground text-sm'>
               Your run is being verified. This page will update once verification completes.
             </p>
           </div>
@@ -99,30 +112,36 @@ export default async function ResultPage({
 
         {/* Failed / error state */}
         {isFailed && (
-          <div className='bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6'>
-            <div className='mb-4 inline-flex items-center gap-2 rounded-full bg-red-100 text-red-700 dark:bg-red-900/20 dark:text-red-400 px-3 py-1 text-xs font-medium'>
-              <span>✗</span> Failed
+          <div className='bg-card border border-border rounded-xl p-6 sm:p-8 animate-slide-up'>
+            <div className='mb-4 inline-flex items-center gap-2 rounded-full bg-destructive/10 text-destructive dark:bg-destructive/20 px-3 py-1 text-xs font-medium'>
+              <svg className='w-3.5 h-3.5' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+                <path strokeLinecap='round' strokeLinejoin='round' strokeWidth='2' d='M6 18L18 6M6 6l12 12' />
+              </svg>
+              <span>Verification Failed</span>
             </div>
-            <h1 className='mb-2 text-2xl font-bold text-gray-900 dark:text-gray-100'>
+            <h1 className='mb-2 text-2xl sm:text-3xl font-bold text-foreground'>
               Verification failed
             </h1>
             {testOutput && !('raw' in testOutput) ? null : (
-              <p className='mb-4 text-gray-600 dark:text-gray-400 text-sm'>
+              <p className='mb-6 text-muted-foreground text-sm'>
                 {verification?.testOutput || 'No reason provided.'}
               </p>
             )}
-            <div className='flex gap-3'>
+            <div className='flex flex-wrap gap-3'>
               {run.challengeId && (
                 <Link
                   href={`/challenges/${run.challenge.slug}`}
-                  className='px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700'
+                  className='px-4 py-2 text-sm font-medium text-primary-foreground bg-primary rounded-lg hover:bg-primary/90 transition-colors focus-ring'
                 >
+                  <svg className='w-4 h-4 mr-2' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+                    <path strokeLinecap='round' strokeLinejoin='round' strokeWidth='2' d='M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15' />
+                  </svg>
                   Retry challenge
                 </Link>
               )}
               <Link
                 href='/leaderboard'
-                className='px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600'
+                className='px-4 py-2 text-sm font-medium text-foreground bg-muted hover:bg-muted/80 rounded-lg transition-colors focus-ring'
               >
                 View leaderboard
               </Link>
@@ -132,30 +151,52 @@ export default async function ResultPage({
 
         {/* Verified / success state */}
         {isVerified && (
-          <div className='bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6'>
-            <div className='mb-4 inline-flex items-center gap-2 rounded-full bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400 px-3 py-1 text-xs font-medium'>
-              <span>✓</span> Verified
+          <div className='bg-card border border-border rounded-xl p-6 sm:p-8 animate-slide-up'>
+            {/* Success Header */}
+            <div className='text-center mb-8'>
+              <div className='inline-flex items-center justify-center w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/20 mb-4'>
+                <svg className='w-8 h-8 text-green-600 dark:text-green-400' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+                  <path strokeLinecap='round' strokeLinejoin='round' strokeWidth='2' d='M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' />
+                </svg>
+              </div>
+              <div className='inline-flex items-center gap-2 rounded-full bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-400 px-4 py-1.5 text-sm font-medium mb-4'>
+                <span className='w-2 h-2 rounded-full bg-green-500 animate-pulse' />
+                Verified
+              </div>
+              <h1 className='mb-2 text-2xl sm:text-3xl font-bold text-foreground'>
+                Great work — your solution is verified
+              </h1>
+              <p className='text-muted-foreground'>
+                Your submission passed all verification checks and has been added to the leaderboard.
+              </p>
             </div>
-            <h1 className='mb-2 text-2xl font-bold text-gray-900 dark:text-gray-100'>
-              Great work — your solution is verified
-            </h1>
 
-            <div className='grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6'>
-              <div className='bg-gray-50 dark:bg-gray-700/50 p-4 rounded-lg'>
-                <p className='text-xs font-medium text-gray-500 dark:text-gray-400 uppercase'>Time</p>
-                <p className='text-sm font-semibold text-gray-900 dark:text-gray-100'>
+            {/* Rank Badge */}
+            {rankBadge && (
+              <div className='text-center mb-8'>
+                <span className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold ${rankBadge.color}`}>
+                  {rankBadge.label}
+                </span>
+              </div>
+            )}
+
+            {/* Stats Grid */}
+            <div className='grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8'>
+              <div className='bg-muted/50 dark:bg-muted/50 p-4 rounded-lg border border-border/50'>
+                <p className='text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1'>Time</p>
+                <p className='text-lg font-semibold text-foreground font-mono'>
                   {run.elapsedMs !== null ? `${(run.elapsedMs / 1000).toFixed(2)}s` : 'N/A'}
                 </p>
               </div>
-              <div className='bg-gray-50 dark:bg-gray-700/50 p-4 rounded-lg'>
-                <p className='text-xs font-medium text-gray-500 dark:text-gray-400 uppercase'>Score</p>
-                <p className='text-sm font-semibold text-gray-900 dark:text-gray-100'>
+              <div className='bg-muted/50 dark:bg-muted/50 p-4 rounded-lg border border-border/50'>
+                <p className='text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1'>Score</p>
+                <p className='text-lg font-semibold text-foreground font-mono'>
                   {run.score !== null ? run.score : 'N/A'}
                 </p>
               </div>
-              <div className='bg-gray-50 dark:bg-gray-700/50 p-4 rounded-lg'>
-                <p className='text-xs font-medium text-gray-500 dark:text-gray-400 uppercase'>Rank</p>
-                <p className='text-sm font-semibold text-gray-900 dark:text-gray-100'>
+              <div className='bg-muted/50 dark:bg-muted/50 p-4 rounded-lg border border-border/50'>
+                <p className='text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1'>Rank</p>
+                <p className='text-lg font-semibold text-foreground font-mono'>
                   {rank !== null ? `#${rank}` : 'N/A'}
                 </p>
               </div>
@@ -163,15 +204,18 @@ export default async function ResultPage({
 
             {/* Tests */}
             {testOutput && (
-              <section className='mb-6 border border-gray-200 dark:border-gray-700 rounded-lg p-5'>
-                <h2 className='mb-3 text-sm font-semibold text-gray-900 dark:text-gray-100'>
+              <section className='mb-8 border border-border rounded-lg p-5 bg-muted/30 dark:bg-muted/30'>
+                <h2 className='mb-4 text-sm font-semibold text-foreground flex items-center gap-2'>
+                  <svg className='w-4 h-4 text-primary dark:text-primary' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+                    <path strokeLinecap='round' strokeLinejoin='round' strokeWidth='2' d='M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z' />
+                  </svg>
                   Test results
                 </h2>
-                <div className='space-y-2'>
+                <div className='space-y-3'>
                   {Object.entries(testOutput).map(([key, value]) => {
                     if (key === 'raw') {
                       return (
-                        <div key={key} className='text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap break-all'>
+                        <div key={key} className='text-sm text-muted-foreground whitespace-pre-wrap break-all bg-background p-3 rounded border border-border'>
                           {String(value)}
                         </div>
                       );
@@ -180,16 +224,23 @@ export default async function ResultPage({
                     const passed = cat.passed ?? 0;
                     const failed = cat.failed ?? 0;
                     const total = passed + failed;
+                    const passRate = total > 0 ? Math.round((passed / total) * 100) : 0;
                     return (
-                      <div key={key} className='flex items-center justify-between text-sm'>
-                        <span className='text-gray-600 dark:text-gray-400 capitalize'>
-                          {key.replace(/[A-Z]/g, (m) => ` ${m}`).trim()}
-                        </span>
-                        <span className={`flex items-center gap-1.5 font-medium ${
-                          failed > 0 ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'
-                        }`}>
-                          {failed > 0 ? '✗' : '✓'} {passed}/{total} passed
-                        </span>
+                      <div key={key} className='flex items-center justify-between text-sm p-3 bg-background rounded border border-border'>
+                        <div className='flex items-center gap-3'>
+                          <div className={`w-8 h-8 rounded-full flex items-center justify-center ${failed > 0 ? 'bg-red-100 dark:bg-red-900/20' : 'bg-green-100 dark:bg-green-900/20'}`}>
+                            <svg className={`w-5 h-5 ${failed > 0 ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'}`} fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+                              <path strokeLinecap='round' strokeLinejoin='round' strokeWidth={failed > 0 ? '3' : '2'} d={failed > 0 ? 'M6 18L18 6M6 6l12 12' : 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'} />
+                            </svg>
+                          </div>
+                          <div>
+                            <span className='text-foreground capitalize font-medium'>{key.replace(/[A-Z]/g, (m) => ` ${m}`).trim()}</span>
+                            <div className='text-xs text-muted-foreground'>{passed}/{total} passed ({passRate}%)</div>
+                          </div>
+                        </div>
+                        <div className={`flex items-center gap-1.5 font-medium ${failed > 0 ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'}`}>
+                          {passed}/{total} passed
+                        </div>
                       </div>
                     );
                   })}
@@ -197,27 +248,37 @@ export default async function ResultPage({
               </section>
             )}
 
-            <div className='flex gap-3'>
+            {/* Action Buttons */}
+            <div className='flex flex-wrap gap-3'>
               {run.challengeId && (
                 <Link
                   href={`/challenges/${run.challenge.slug}`}
-                  className='px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700'
+                  className='px-4 py-2 text-sm font-medium text-primary-foreground bg-primary rounded-lg hover:bg-primary/90 transition-colors focus-ring'
                 >
+                  <svg className='w-4 h-4 mr-2' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+                    <path strokeLinecap='round' strokeLinejoin='round' strokeWidth='2' d='M12 6v6m0 0v6m0-6h6m-6 0H6' />
+                  </svg>
                   Try another challenge
                 </Link>
               )}
               {attemptsRemaining != null && attemptsRemaining > 0 && run.challengeId && (
                 <Link
                   href={`/challenges/${run.challenge.slug}`}
-                  className='px-4 py-2 text-sm font-medium text-indigo-600 dark:text-indigo-400 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600'
+                  className='px-4 py-2 text-sm font-medium text-primary bg-primary/10 dark:bg-primary/20 rounded-lg hover:bg-primary/20 dark:hover:bg-primary/30 transition-colors focus-ring'
                 >
-                  Retry challenge
+                  <svg className='w-4 h-4 mr-2' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+                    <path strokeLinecap='round' strokeLinejoin='round' strokeWidth='2' d='M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15' />
+                  </svg>
+                  Retry challenge ({attemptsRemaining} left)
                 </Link>
               )}
               <Link
                 href='/leaderboard'
-                className='px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600'
+                className='px-4 py-2 text-sm font-medium text-foreground bg-muted hover:bg-muted/80 rounded-lg transition-colors focus-ring'
               >
+                <svg className='w-4 h-4 mr-2' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+                  <path strokeLinecap='round' strokeLinejoin='round' strokeWidth='2' d='M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' />
+                </svg>
                 View leaderboard
               </Link>
               <ShareButton runId={run.id} />

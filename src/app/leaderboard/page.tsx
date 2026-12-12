@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import type { Metadata } from 'next';
 
 import { prisma } from '@/lib/prisma';
@@ -39,13 +40,13 @@ function RankCell({ rank }: { rank: number }) {
     return (
       <span
         aria-label={`Rank ${rank}`}
-        className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold ${RANK_BADGE_CLASSES[rank]}`}
+        className={`inline-flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ${RANK_BADGE_CLASSES[rank]}`}
       >
         {rank}
       </span>
     );
   }
-  return <span className='text-sm text-gray-700 dark:text-gray-300'>#{rank}</span>;
+  return <span className='text-sm font-medium text-muted-foreground'>#{rank}</span>;
 }
 
 function RecordBadge() {
@@ -54,7 +55,7 @@ function RecordBadge() {
       role='img'
       aria-label='World record: fastest verified time'
       title='World record — fastest verified time for this challenge'
-      className='inline-flex items-center rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white shadow-sm'
+      className='inline-flex items-center rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white shadow-sm animate-pulse-ring'
     >
       WR
     </span>
@@ -62,23 +63,23 @@ function RecordBadge() {
 }
 
 function ScoreCell({ score }: { score: number | null }) {
-  if (score === null) return <span className='text-gray-400'>—</span>;
+  if (score === null) return <span className='text-muted-foreground'>—</span>;
   return (
-    <span className='text-sm font-medium text-gray-900 dark:text-gray-100' style={{ fontVariantNumeric: 'tabular-nums' }}>
+    <span className='text-sm font-medium text-foreground font-mono' style={{ fontVariantNumeric: 'tabular-nums' }}>
       {score}
     </span>
   );
 }
 
 function SubmittedCell({ endedAt }: { endedAt: Date | null }) {
-  if (!endedAt) return <span>—</span>;
+  if (!endedAt) return <span className='text-muted-foreground'>—</span>;
   const date = new Date(endedAt);
   const label = new Intl.DateTimeFormat('en-US', {
     month: 'short',
     day: 'numeric',
   }).format(date);
   return (
-    <span title={date.toISOString()} className='text-sm text-gray-600 dark:text-gray-400'>
+    <span title={date.toISOString()} className='text-sm text-muted-foreground'>
       {label}
     </span>
   );
@@ -216,79 +217,73 @@ export default async function LeaderboardPage({
   }
 
   return (
-    <div className='min-h-screen bg-zinc-50 dark:bg-black py-12'>
+    <div className='min-h-screen bg-background py-12'>
       <div className='mx-auto max-w-7xl px-4 sm:px-6 lg:px-8'>
-        <h1 className='mb-4 text-3xl font-bold text-center text-gray-900 dark:text-gray-100'>
-          Coderunner Leaderboard
-        </h1>
-        <p className='mb-3 text-center text-gray-600 dark:text-gray-400 max-w-4xl mx-auto'>
-          Fastest verified times for each challenge — one rank per player.
-        </p>
-        <div className='mb-8 flex justify-center'>
-          <VerificationTrustLine href='#how-verification-works' />
+        {/* Hero Section */}
+        <div className='mb-10 text-center animate-fade-in'>
+          <div className='inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 dark:bg-primary/20 border border-primary/20 dark:border-primary/30 mb-6'>
+            <svg className='w-4 h-4 text-primary dark:text-primary' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+              <path strokeLinecap='round' strokeLinejoin='round' strokeWidth='2' d='M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' />
+            </svg>
+            <span className='text-sm font-medium text-primary dark:text-primary'>
+              Verified times only · One rank per player
+            </span>
+          </div>
+          <h1 className='mb-4 text-4xl sm:text-5xl font-bold text-foreground tracking-tight'>
+            Coderunner Leaderboard
+          </h1>
+          <p className='mb-8 text-lg text-muted-foreground max-w-2xl mx-auto text-balance'>
+            Fastest verified times for each challenge — one rank per player.
+          </p>
+          
+           <VerificationTrustLine href='#how-verification-works' />
         </div>
 
-        <div className='mb-8 flex justify-center gap-2'>
-          <Link
-            href={createLeaderboardUrl('all-time')}
-            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-              period ?? 'all-time' === 'all-time'
-                ? 'bg-indigo-600 text-white'
-                : 'bg-white text-gray-700 dark:bg-gray-800 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700'
-            }`}
-          >
-            All time
-          </Link>
-          <Link
-            href={createLeaderboardUrl('24h')}
-            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-              period === '24h'
-                ? 'bg-indigo-600 text-white'
-                : 'bg-white text-gray-700 dark:bg-gray-800 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700'
-            }`}
-          >
-            Past 24h
-          </Link>
-          <Link
-            href={createLeaderboardUrl('7d')}
-            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-              period === '7d'
-                ? 'bg-indigo-600 text-white'
-                : 'bg-white text-gray-700 dark:bg-gray-800 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700'
-            }`}
-          >
-            Past 7 days
-          </Link>
-          <Link
-            href={createLeaderboardUrl('30d')}
-            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-              period === '30d'
-                ? 'bg-indigo-600 text-white'
-                : 'bg-white text-gray-700 dark:bg-gray-800 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700'
-            }`}
-          >
-            Past 30 days
-          </Link>
+        {/* Period Tabs */}
+        <div className='mb-8 flex justify-center gap-2 animate-slide-up'>
+          {['all-time', '24h', '7d', '30d'].map((p) => (
+            <Link
+              key={p}
+              href={createLeaderboardUrl(p)}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                (period ?? 'all-time') === p
+                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  : 'bg-card text-foreground border border-border hover:bg-accent dark:hover:bg-accent'
+              }`}
+            >
+              {p === 'all-time' ? 'All time' : p === '24h' ? 'Past 24h' : p === '7d' ? 'Past 7 days' : 'Past 30 days'}
+            </Link>
+          ))}
         </div>
 
+        {/* User's Best Result Strip */}
         {bestResult && (
-          <div className='mx-auto mb-8 max-w-xl rounded-xl border border-indigo-200 bg-white p-4 text-center shadow-sm dark:border-indigo-800 dark:bg-gray-800'>
-            <p className='text-sm text-gray-700 dark:text-gray-300'>
-              Your best:{' '}
-              <span className='font-semibold text-indigo-600 dark:text-indigo-400'>
-                #{bestResult.rank}
-              </span>{' '}
-              on {bestResult.challengeTitle} ·{' '}
-              <span className='font-semibold'>
-                {formatDuration(bestResult.elapsedMs)}
-              </span>{' '}
+          <div className='mx-auto mb-10 max-w-xl animate-slide-up'>
+            <div className='rounded-xl border border-primary/20 dark:border-primary/30 bg-primary/5 dark:bg-primary/10 p-4 sm:p-6 text-center'>
+              <p className='text-sm text-muted-foreground mb-2'>Your best result</p>
+              <div className='flex items-center justify-center gap-4 flex-wrap'>
+                <div className='text-center'>
+                  <div className='text-3xl font-bold text-primary dark:text-primary'>#{bestResult.rank}</div>
+                  <div className='text-xs text-muted-foreground uppercase tracking-wide'>Rank</div>
+                </div>
+                <div className='w-px h-8 bg-border dark:bg-border' />
+                <div className='text-center'>
+                  <div className='text-3xl font-bold text-foreground font-mono'>{formatDuration(bestResult.elapsedMs)}</div>
+                  <div className='text-xs text-muted-foreground uppercase tracking-wide'>Time</div>
+                </div>
+                <div className='w-px h-8 bg-border dark:bg-border' />
+                <div className='text-center'>
+                  <div className='text-base font-medium text-foreground'>{bestResult.challengeTitle}</div>
+                  <div className='text-xs text-muted-foreground uppercase tracking-wide'>Challenge</div>
+                </div>
+              </div>
               <Link
                 href={`/challenges/${bestResult.challengeSlug}`}
-                className='ml-2 font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300'
+                className='mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary hover:text-primary/80 dark:text-primary dark:hover:text-primary/80 transition-colors'
               >
-                View →
+                View challenge →
               </Link>
-            </p>
+            </div>
           </div>
         )}
 
@@ -303,170 +298,137 @@ export default async function LeaderboardPage({
               }))}
             />
 
-            {sections.map(({ slug, challenge, runs }) => (
-              <section key={slug} id={slug} className='mb-12 scroll-mt-6'>
-                <div className='mb-4 flex flex-wrap items-center justify-between gap-2'>
-                  <div className='flex items-center gap-2'>
-                    <h2 className='text-2xl font-semibold text-gray-900 dark:text-gray-100'>
-                      {challenge.title} Leaderboard
-                    </h2>
-                    <DifficultyBadge difficulty={challenge.difficulty} />
+            {sections.map(({ slug, challenge, runs }, sectionIndex) => (
+              <section key={slug} id={slug} className='mb-12 scroll-mt-6 animate-slide-up' style={{ animationDelay: `${sectionIndex * 50}ms` }}>
+                <div className='mb-6 flex flex-wrap items-center justify-between gap-4'>
+                  <div className='flex items-center gap-3'>
+                    <div className='inline-flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 dark:bg-primary/20'>
+                      <svg className='w-5 h-5 text-primary dark:text-primary' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+                        <path strokeLinecap='round' strokeLinejoin='round' strokeWidth='2' d='M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' />
+                      </svg>
+                    </div>
+                    <div>
+                      <h2 className='text-2xl font-semibold text-foreground'>{challenge.title} Leaderboard</h2>
+                      <p className='text-sm text-muted-foreground'>{runs.length} verified {runs.length === 1 ? 'run' : 'runs'}</p>
+                    </div>
                   </div>
-                  <Link
-                    href={`/challenges/${slug}`}
-                    className='text-sm font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500'
-                  >
-                    View challenge →
-                  </Link>
+                  <div className='flex items-center gap-2'>
+                    <DifficultyBadge difficulty={challenge.difficulty} />
+                    <Link
+                      href={`/challenges/${slug}`}
+                      className='text-sm font-medium text-primary hover:text-primary/80 dark:text-primary dark:hover:text-primary/80 transition-colors focus-ring px-3 py-1.5 rounded-lg'
+                    >
+                      View challenge →
+                    </Link>
+                  </div>
                 </div>
 
-                <div className='overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700'>
-                  <table className='min-w-full divide-y divide-gray-200 dark:divide-gray-700'>
-                    <thead className='bg-gray-50 dark:bg-gray-800'>
-                      <tr>
-                        <th
-                          scope='col'
-                          className='px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider'
-                        >
-                          Rank
-                        </th>
-                        <th
-                          scope='col'
-                          className='px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider'
-                        >
-                          Player
-                        </th>
-                        <th
-                          scope='col'
-                          aria-sort='ascending'
-                          className='px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider'
-                        >
-                          Time
-                        </th>
-                        <th
-                          scope='col'
-                          className='px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider'
-                        >
-                          Score
-                        </th>
-                        <th
-                          scope='col'
-                          className='px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider'
-                        >
-                          Submitted
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className='divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-800'>
-                      {runs.map((run, idx) => {
-                        const isMe = currentUserId === run.user.id;
-                        return (
-                          <tr
-                            key={run.id}
-                            className={`${
-                              idx % 2 === 1
-                                ? 'bg-gray-50 dark:bg-gray-700/50'
-                                : ''
-                            } ${
-                              isMe
-                                ? 'bg-indigo-50 dark:bg-indigo-950/40'
-                                : ''
-                            } hover:bg-gray-50 dark:hover:bg-gray-700/50`}
-                          >
-                            <td className='px-6 py-4 whitespace-nowrap'>
-                              <span className='flex items-center gap-2'>
-                                <RankCell rank={idx + 1} />
-                                {idx === 0 && <RecordBadge />}
-                              </span>
-                            </td>
-                            <td className='px-6 py-4 whitespace-nowrap'>
-                              <span className='flex items-center gap-2'>
-                                {run.user.image ? (
-                                  // eslint-disable-next-line @next/next/no-img-element
-                                  <img
-                                    src={run.user.image}
-                                    alt={`${run.user.name ?? 'user'}'s avatar`}
-                                    className='h-7 w-7 rounded-full'
-                                  />
-                                ) : (
-                                  <span className='flex h-7 w-7 items-center justify-center rounded-full bg-gray-300 text-xs font-medium text-gray-700 dark:bg-gray-600 dark:text-gray-200'>
-                                    {run.user.name?.[0]?.toUpperCase() ?? '?'}
-                                  </span>
-                                )}
-                                <span className='text-sm font-medium text-gray-900 dark:text-gray-100'>
-                                  {run.user.name || 'Anonymous'}
-                                </span>
-                                <span
-                                  role='img'
-                                  aria-label='Verified run'
-                                  title='Verified run'
-                                  className='inline-flex'
-                                >
-                                  <svg
-                                    aria-hidden='true'
-                                    className='h-4 w-4 text-green-600 dark:text-green-400'
-                                    fill='none'
-                                    stroke='currentColor'
-                                    viewBox='0 0 24 24'
-                                  >
-                                    <path
-                                      strokeLinecap='round'
-                                      strokeLinejoin='round'
-                                      strokeWidth='2'
-                                      d='M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'
+                <div className='rounded-xl border border-border bg-card dark:bg-card overflow-hidden'>
+                  <div className='overflow-x-auto'>
+                    <table className='min-w-full divide-y divide-border'>
+                      <thead className='bg-muted/50 dark:bg-muted/50'>
+                        <tr>
+                          <th scope='col' className='px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider'>
+                            Rank
+                          </th>
+                          <th scope='col' className='px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider'>
+                            Player
+                          </th>
+                          <th scope='col' aria-sort='ascending' className='px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider'>
+                            Time
+                          </th>
+                          <th scope='col' className='px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider'>
+                            Score
+                          </th>
+                          <th scope='col' className='px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider'>
+                            Submitted
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className='divide-y divide-border'>
+                        {runs.map((run, idx) => {
+                          const isMe = currentUserId === run.user.id;
+                          const isWR = idx === 0;
+                          const rowClass = [
+                            'group transition-colors',
+                            idx % 2 === 1 ? 'bg-muted/30 dark:bg-muted/30' : '',
+                            isMe ? 'bg-primary/5 dark:bg-primary/10' : '',
+                            isWR ? 'bg-amber-50/50 dark:bg-amber-900/10' : '',
+                          ].filter(Boolean).join(' ');
+
+                          return (
+                            <tr key={run.id} className={rowClass}>
+                              <td className='px-6 py-4 whitespace-nowrap'>
+                                <div className='flex items-center gap-2'>
+                                  <RankCell rank={idx + 1} />
+                                  {isWR && <RecordBadge />}
+                                </div>
+                              </td>
+                              <td className='px-6 py-4 whitespace-nowrap'>
+                                <div className='flex items-center gap-3'>
+                                  {run.user.image ? (
+                                    <Image
+                                      src={run.user.image}
+                                      alt={`${run.user.name ?? 'user'}'s avatar`}
+                                      width={32}
+                                      height={32}
+                                      className='h-8 w-8 rounded-full ring-2 ring-background dark:ring-background'
                                     />
-                                  </svg>
-                                </span>
-                                {isMe && (
-                                  <span className='rounded-full bg-indigo-600 px-2 py-0.5 text-xs font-medium text-white dark:bg-indigo-500'>
-                                    You
+                                  ) : (
+                                    <div className='flex h-8 w-8 items-center justify-center rounded-full bg-muted text-sm font-medium text-muted-foreground'>
+                                      {run.user.name?.[0]?.toUpperCase() ?? '?'}
+                                    </div>
+                                  )}
+                                  <div>
+                                    <span className={`text-sm font-medium ${isMe ? 'text-primary dark:text-primary' : 'text-foreground'}`}>
+                                      {run.user.name || 'Anonymous'}
+                                    </span>
+                                    {isMe && (
+                                      <span className='ml-1 inline-flex items-center rounded-full bg-primary/10 dark:bg-primary/20 px-2 py-0.5 text-[10px] font-semibold text-primary dark:text-primary uppercase tracking-tighter'>
+                                        You
+                                      </span>
+                                    )}
+                                  </div>
+                                  <span
+                                    role='img'
+                                    aria-label='Verified run'
+                                    title='Verified run'
+                                    className='inline-flex text-green-600 dark:text-green-400'
+                                  >
+                                    <svg aria-hidden='true' className='h-4 w-4' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+                                      <path strokeLinecap='round' strokeLinejoin='round' strokeWidth='2' d='M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' />
+                                    </svg>
+                                  </span>
+                                </div>
+                              </td>
+                              <td title={run.elapsedMs !== null ? `${run.elapsedMs} ms` : undefined} className='px-6 py-4 whitespace-nowrap text-sm font-medium text-foreground font-mono' style={{ fontVariantNumeric: 'tabular-nums' }}>
+                                {run.elapsedMs !== null ? formatDuration(run.elapsedMs) : '—'}
+                                {isMe && userBestMsPerChallenge.get(run.challengeId) === run.elapsedMs && (
+                                  <span className='ml-1 inline-flex items-center rounded-full bg-primary/10 dark:bg-primary/20 px-2 py-0.5 text-[10px] font-semibold text-primary dark:text-primary uppercase tracking-tighter'>
+                                    PB
                                   </span>
                                 )}
-                              </span>
-                            </td>
-                            <td
-                              title={
-                                run.elapsedMs !== null
-                                  ? `${run.elapsedMs} ms`
-                                  : undefined
-                              }
-                              className='px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-gray-100'
-                              style={{ fontVariantNumeric: 'tabular-nums' }}
-                            >
-                              {run.elapsedMs !== null
-                                ? formatDuration(run.elapsedMs)
-                                : '—'}
-                              {isMe &&
-                                userBestMsPerChallenge.get(
-                                  run.challengeId,
-                                ) === run.elapsedMs && (
-                                <span
-                                  className='ml-1 inline-flex items-center rounded-full bg-indigo-100 dark:bg-indigo-900/20 px-2 py-0.5 text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-tighter'
-                                >
-                                  PB
-                                </span>
-                              )}
-                            </td>
-                            <td className='px-6 py-4 whitespace-nowrap'>
-                              <ScoreCell score={run.score} />
-                            </td>
-                            <td className='px-6 py-4 whitespace-nowrap'>
-                              <SubmittedCell endedAt={run.endedAt} />
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
+                              </td>
+                              <td className='px-6 py-4 whitespace-nowrap'>
+                                <ScoreCell score={run.score} />
+                              </td>
+                              <td className='px-6 py-4 whitespace-nowrap'>
+                                <SubmittedCell endedAt={run.endedAt} />
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               </section>
             ))}
           </>
         )}
 
-        {/* Full transparency notice (SPE-139): target of the trust line
-            anchor; every row on these boards is verified by construction. */}
-        <div className='mx-auto mt-12 max-w-3xl'>
+        {/* Full transparency notice (SPE-139): target of the trust line anchor; every row on these boards is verified by construction. */}
+        <div className='mx-auto mt-12 max-w-3xl animate-fade-in'>
           <VerificationNotice id='how-verification-works' />
         </div>
       </div>
