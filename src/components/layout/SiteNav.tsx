@@ -7,6 +7,8 @@ const NAV_LINKS = [
   { href: '/challenges', label: 'Challenges' },
   { href: '/leaderboard', label: 'Leaderboard' },
   { href: '/dashboard', label: 'Dashboard' },
+  { href: '/faq', label: 'FAQ' },
+  { href: '/feedback', label: 'Feedback' },
 ];
 
 /**
