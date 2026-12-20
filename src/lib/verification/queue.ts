@@ -26,8 +26,7 @@ export interface VerificationJobData {
  * Add a verification job to the queue
  */
 export async function addVerificationJob(data: VerificationJobData, db: Db = appDb) {
-  const { challengeId, targetUrl, runId, seed: _seed } = data;
-  void _seed;
+  const { challengeId, targetUrl, runId, seed } = data;
 
   // Create a new verification job record
   const job = await db.verificationJob.create({
@@ -36,6 +35,7 @@ export async function addVerificationJob(data: VerificationJobData, db: Db = app
       challengeId,
       targetUrl,
       status: 'pending',
+      seed,
     },
   });
 

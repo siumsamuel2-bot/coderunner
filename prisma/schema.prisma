@@ -184,6 +184,7 @@ model VerificationJob {
   attempts    Int      @default(0)
   maxAttempts Int      @default(3)
   error       String?
+  seed        Int?     // Verification seed for deterministic replay (SPE-163)
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   run         Run      @relation(fields: [runId], references: [id], onDelete: Cascade)

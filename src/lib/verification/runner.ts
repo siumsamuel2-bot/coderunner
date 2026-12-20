@@ -20,7 +20,7 @@ export async function triggerVerification(options: {
   challengeId: string;
   targetUrl: string;
   runId: string;
-  seed?: number;
+  seed?: number | null;
 }): Promise<void> {
   const { challengeId, targetUrl, runId, seed } = options;
 
@@ -83,6 +83,7 @@ export async function processVerificationJobs() {
       challengeId: job.challenge.slug,
       targetUrl: job.targetUrl,
       runId: job.runId,
+      seed: job.seed,
     });
 
     await prisma.verificationJob.update({
