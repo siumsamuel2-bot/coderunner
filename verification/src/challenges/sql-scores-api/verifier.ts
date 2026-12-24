@@ -68,7 +68,10 @@ function readEntry(entry: unknown, label: string): Partial<ScoreRecord> {
   const id = asString(record.id) ?? (record.id !== undefined ? String(record.id) : '');
   const player = asString(record.player);
   const score = asNumber(record.score);
-  return { id, player: player ?? undefined, score: score ?? undefined };
+  const result: Partial<ScoreRecord> = { id };
+  if (player !== null) result.player = player;
+  if (score !== null) result.score = score;
+  return result;
 }
 
 export const sqlScoresApiVerifier: ChallengeVerifier = {
